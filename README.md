@@ -22,7 +22,7 @@ Appen trenger en kjørende Node-server med WebSocket (ikke GitHub Pages/Netlify)
 Railway og Fly.io fungerer også (`npm start`, leser `PORT`).
 
 ## Gode å vite
-- Alt ligger i minnet: rom og lagbilder slettes etter 12 t uten aktivitet eller ved omstart av serveren. Ingenting lagres på disk.
+- Spilltilstanden lagres i nettleseren, men nullstilles automatisk når serveren startes på nytt. En vanlig sideoppdatering beholder spillet.
 - Lagbilder skaleres ned i nettleseren (maks 700 px) og lastes opp som JPEG (maks 800 kB).
 - Alle med romkoden kan styre spillet (det er ingen host-passord).
 - Spørsmålene ligger i `questions.json` (felles for alle rom). Julekalender-bilder ligger i `public/calendar/`, baklengs-sangene i `public/audio/`.

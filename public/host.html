@@ -62,7 +62,7 @@ function render(s) {
     <div class="card room">
       <div class="row">
         <a href="board.html" target="_blank"><button class="big">Åpne storskjerm</button></a>
-        <button class="red" onclick="if(confirm('Starte et helt nytt spill? Lag, bilder og poeng slettes.'))send({action:'newGame'})">Nytt spill</button>
+        <button class="red" onclick="if(confirm('Starte et nytt spill? Brett og poeng nullstilles. Lag og bilder beholdes.'))send({action:'newGame'})">Nytt spill</button>
       </div>
       <p class="hint" style="flex-basis:100%">Storskjermen åpnes i et nytt vindu i <b>samme nettleser</b> – dra det over på TV/prosjektor. Spillet lagres i denne nettleseren, så det overlever at siden lastes på nytt.</p></div>`;
 

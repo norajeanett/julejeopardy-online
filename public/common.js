@@ -25,13 +25,15 @@ function decorate() {
 // Tilstanden ligger i localStorage. Host-panel og storskjerm må åpnes i samme nettleser (to vinduer/faner);
 // de holder seg synkronisert via BroadcastChannel + storage-hendelser.
 const KEY = 'julejeopardy-state-v1';
+const SESSION_KEY = 'julejeopardy-session-v1';
 const MAX_TEAMS = 8;
 let DEFAULTS = null;
+let SESSION_ID = null;
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('julejeopardy') : null;
 
 function freshState(teams) {
   return {
-    phase: 'teams',            // teams | game | podium
+    phase: 'game',             // teams | game | podium
     podium: 0, reveal: 0, finished: false,
     teams: teams || [1, 2, 3].map(n => ({ name: `Lag ${n}`, score: 0, photo: null })),
     categories: DEFAULTS.categories.map(c => ({
@@ -106,7 +108,10 @@ const actions = {
   },
   removePhoto: (s, { team }) => { if (s.teams[int(team)]) s.teams[int(team)].photo = null; },
   reset: s => { Object.assign(s, freshState(s.teams.map(t => ({ name: t.name, score: 0, photo: t.photo })))); },
-  newGame: s => { Object.assign(s, freshState()); },
+  newGame: s => {
+    Object.assign(s, freshState(s.teams.map(t => ({ name: t.name, score: 0, photo: t.photo }))));
+    s.phase = 'game';
+  },
 };
 
 let onStateCb = null;
@@ -129,7 +134,15 @@ window.send = obj => {
 async function connect(onState) {
   onStateCb = onState;
   DEFAULTS = await (await fetch('questions.json')).json();
-  if (!loadState()) saveState(freshState());
+  const sessionResponse = await fetch('session-id', { cache: 'no-store' });
+  if (!sessionResponse.ok) throw new Error('Kunne ikke hente spilløkten fra serveren.');
+  SESSION_ID = await sessionResponse.text();
+  if (localStorage.getItem(SESSION_KEY) !== SESSION_ID) {
+    if (!saveState(freshState())) return;
+    localStorage.setItem(SESSION_KEY, SESSION_ID);
+  } else if (!loadState()) {
+    saveState(freshState());
+  }
   if (chan) chan.onmessage = notify;
   window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
   notify();

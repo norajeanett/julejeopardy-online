@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jule-Jeopardy</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .slide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+  .frame {
+    background: var(--cream); padding: 18px 18px 56px; border-radius: 6px;
+    box-shadow: 0 12px 40px #000a; transform: rotate(-1.5deg); position: relative;
+    border: 6px solid var(--gold); max-width: 80vw;
+  }
+  .frame img { max-height: 62vh; max-width: 74vw; display: block; border-radius: 3px; }
+  .frame .caption { position: absolute; bottom: 10px; left: 0; right: 0; color: var(--dark-red); font: italic 2rem Georgia, serif; }
+  .slide h1 { font-size: 3rem; margin: 0 0 24px; }
+  .intro { position: fixed; inset: 0; z-index: 8; background: #000; display: flex; align-items: center; justify-content: center; }
+  .intro video, .intro img { width: 100%; height: 100%; object-fit: contain; }
+  .mega { font-size: 6vw !important; animation: pulse 1.4s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.08) rotate(1deg); } }
+  .reveal .badge { font: bold 3.4rem Georgia, serif; color: var(--gold); background: var(--red); border: 4px solid var(--gold); border-radius: 50px; padding: 4px 36px; margin-bottom: 18px; animation: drop .6s cubic-bezier(.3,1.6,.5,1) both; }
+  .reveal .frame { max-width: 70vw; } .reveal .frame img { max-height: 58vh; max-width: 64vw; }
+  .reveal .caption { font-size: 2.8rem; }
+  .honnote { margin-top: 22px; font: italic 2.2rem Georgia, serif; color: var(--cream); text-shadow: 0 2px 6px #000a; animation: drop .6s both 1s; }
+  .pop { animation: pop .9s cubic-bezier(.2,1.7,.4,1) both .25s; }
+  @keyframes pop { from { transform: scale(0) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(-1.5deg); opacity: 1; } }
+
+  .podium { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; min-height: 0; }
+  .podium h1 { margin: 0 0 1vh; font-size: 3.4rem; }
+  .pod { display: flex; align-items: flex-end; justify-content: center; gap: 1.5vw; width: 100%; }
+  .slot { width: 24vw; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+  .slot.on { visibility: visible; }
+  .slot .minis { display: flex; gap: .5vw; width: 100%; } .slot .minis .mini { flex: 1; min-width: 0; }
+  .slot .mini { width: 100%; font-size: 1.5rem; } .slot .mini img { height: 22vh; }
+  .slot .score { font: bold 2.2rem Georgia, serif; color: var(--gold); margin: 6px 0; text-shadow: 0 2px 6px #000a; }
+  .block { width: 100%; border-radius: 10px 10px 0 0; border: 4px solid var(--gold); border-bottom: 0; background: linear-gradient(var(--red), var(--dark-red)); color: var(--gold); font: bold 6rem Georgia, serif; display: flex; align-items: flex-start; justify-content: center; box-shadow: 0 0 30px #0008; }
+  .slot.p1 .block { height: 30vh; background: linear-gradient(#f4c542, #b88a12); color: #7a0c1e; }
+  .slot.p2 .block { height: 21vh; } .slot.p3 .block { height: 14vh; }
+  .rest { margin: 1vh 0; font-size: 1.3rem; color: var(--cream); }
+  @keyframes drop { from { transform: translateY(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .reveal { flex: 1; display: flex; gap: 2vw; align-items: center; min-height: 0; width: 100%; }
+  .rail { width: 17vw; display: flex; flex-direction: column; gap: 1.2vh; justify-content: center; align-self: stretch; }
+  .mini { background: var(--cream); border: 3px solid var(--gold); border-radius: 5px; padding: 4px 4px 2px; text-align: center; color: var(--dark-red); font: bold 1.1rem Georgia, serif; box-shadow: 0 4px 12px #0008; }
+  .mini img { width: 100%; height: 13vh; object-fit: cover; display: block; border-radius: 2px; }
+  .mini span { font-size: 3rem; display: block; }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .noimg { font-size: 10rem; padding: 40px; }
+  .earlier { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; justify-content: center; }
+  .earlier span { background: var(--dark-green); border: 2px solid var(--gold); border-radius: 20px; padding: 4px 16px; opacity: .85; }
+  .hint { opacity: .6; margin-top: 18px; }
+
+  .tgrid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .tcard { background: var(--cream); padding: 10px 10px 14px; border: 5px solid var(--gold); border-radius: 6px; box-shadow: 0 10px 30px #000a; width: 17vw; min-width: 170px; }
+  .tcard:nth-child(odd) { transform: rotate(-2deg); } .tcard:nth-child(even) { transform: rotate(2deg); }
+  .timg { height: 26vh; display: flex; align-items: center; justify-content: center; background: #e8dcc0; font-size: 4rem; overflow: hidden; }
+  .timg img { width: 100%; height: 100%; object-fit: cover; }
+  .tname { color: var(--dark-red); font: bold 1.6rem Georgia, serif; margin-top: 10px; }
+
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; min-height: 0; }
+  .col { display: grid; grid-template-rows: 0.8fr repeat(5, 1fr); gap: 10px; }
+  .cat, .cell {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    border-radius: 10px; border: 3px solid var(--gold);
+  }
+  .cat { background: var(--green); font-weight: bold; font-size: clamp(1rem, 2vw, 1.8rem); text-transform: uppercase; padding: 6px; color: var(--cream); }
+  .cell { background: var(--red); font: bold clamp(2rem, 4vw, 3.6rem) Georgia, serif; color: var(--gold); text-shadow: 0 2px 4px #0008; }
+  .cell.used {
+    background: #1c2b3a; border-color: #2c4157; color: var(--gold); text-shadow: none;
+    font: bold clamp(.9rem, 1.6vw, 1.5rem) 'Trebuchet MS', sans-serif; padding: 6px; overflow: hidden;
+  }
+
+  .scores { display: flex; gap: 14px; justify-content: center; padding-top: 14px; flex-wrap: wrap; }
+  .team { background: var(--dark-green); border: 3px solid var(--gold); border-radius: 12px; padding: 8px 26px; text-align: center; min-width: 190px; }
+  .team .n { font-size: 1.2rem; }
+  .team .s { font: bold 2.4rem Georgia, serif; color: var(--gold); }
+  .team .s.neg { color: #ff8a8a; }
+
+  .clue {
+    position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, var(--red), var(--dark-red)); text-align: center; padding: 6vw;
+  }
+  .clue .meta { color: var(--gold); font: 2rem Georgia, serif; margin-bottom: 30px; }
+  .clue .q { font-size: clamp(2rem, 4.5vw, 4.2rem); line-height: 1.25; max-width: 1200px; }
+  .clue .q.emoji { font-size: clamp(4rem, 9vw, 9rem); letter-spacing: .15em; }
+  .clue .cimg { max-height: 52vh; max-width: 74vw; border: 6px solid var(--gold); border-radius: 18px; box-shadow: 0 10px 40px #000a; margin-bottom: 22px; object-fit: contain; }
+  .clue .cimg + .q, .clue .note + .q { font-size: clamp(1.6rem, 3vw, 2.8rem); }
+  .clue .blend { position: relative; width: 34vh; height: 46vh; border: 6px solid var(--gold); border-radius: 18px; overflow: hidden; margin-bottom: 22px; box-shadow: 0 10px 40px #000a; }
+  .clue .blend img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .clue .pair { display: flex; gap: 2vw; margin-bottom: 22px; }
+  .clue .pair img { height: 40vh; max-width: 32vw; object-fit: cover; border: 6px solid var(--gold); border-radius: 18px; box-shadow: 0 10px 40px #000a; }
+  .clue .blend + .q, .clue .pair + .q { font-size: clamp(1.6rem, 3vw, 2.8rem); }
+  .clue .note { font-size: 7rem; margin-bottom: 10px; animation: pulse 1s ease-in-out infinite alternate; }
+  .clue .cnote { margin-top: 28px; font: italic clamp(1.2rem, 2.2vw, 2rem) Georgia, serif; color: var(--gold); opacity: .9; }
+  .clue .a { margin-top: 40px; font: bold clamp(2rem, 4vw, 3.4rem) Georgia, serif; color: var(--gold); }
+
+  /* ===== Kos-tema ===== */
+  .cat, .cell { position: relative; border-radius: 16px; border: 3px solid var(--gold); overflow: hidden; }
+  .cat::after, .cell::after { content: ''; position: absolute; inset: 6px; border: 2px dashed #ffffff40; border-radius: 11px; pointer-events: none; }
+  /* blank glans som på julekuler */
+  .cat::before, .cell::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: linear-gradient(#ffffff38, #ffffff00); pointer-events: none; }
+  .cat { background: linear-gradient(160deg, #1f9b62, #0f5c3a); box-shadow: 0 0 14px #2ecc7144, 0 6px 12px #0007; letter-spacing: .06em; }
+  .cell { background: linear-gradient(160deg, #e8363f, #a80f27); color: #ffd84d; text-shadow: 0 2px 4px #5c0a1888; box-shadow: 0 0 16px #ff4d5a44, 0 6px 12px #0007; }
+  .cell.used { background: #1c2b3a; border-color: #35506b; color: #ffe9b0; box-shadow: inset 0 3px 8px #0008; }
+  .cell.used::before, .cell.used::after { display: none; }
+  .clue { background: radial-gradient(ellipse at center, #d11f33, #7a0c1e); }
+  .clue::after { content: ''; position: absolute; inset: 22px; border: 4px dashed #ffffff44; border-radius: 30px; pointer-events: none; }
+
+  /* Kategorinavn skal brekke pent, ikke klippes */
+  .cat { font-size: clamp(.6rem, 1.05vw, 1.2rem); line-height: 1.2; letter-spacing: .02em; padding: 4px 10px;
+    overflow-wrap: normal; word-break: normal; hyphens: none; }
+
+  /* Veien */
+  #game { flex: 1; display: flex; gap: 1.2vw; min-height: 0; }
+  #boardArea { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  #race { width: 27vw; display: flex; flex-direction: column; min-height: 0; gap: .8vh; }
+  #roadsvg { flex: 1; min-height: 0; width: 100%; filter: drop-shadow(0 6px 14px #0009); }
+  #legend { display: flex; flex-direction: column; gap: .5vh; }
+  .lrow { display: flex; align-items: center; gap: .7vw; background: #ffffff14; border-radius: 30px; padding: .3vh .8vw .3vh .3vh; border: 2px solid var(--c); }
+  .lrow img, .lrow i { width: 3.6vh; height: 3.6vh; border-radius: 50%; object-fit: cover; flex: none; font-style: normal; text-align: center; background: var(--cream); }
+  .lrow span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold; font-size: clamp(.8rem, 1.2vw, 1.2rem); }
+  .lrow b { color: var(--gold); font: bold clamp(1rem, 1.5vw, 1.5rem) Georgia, serif; } .lrow b.neg { color: #ff8a8a; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+const app = document.getElementById('app');
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function scores(s) {
+  return `<div class="scores">${s.teams.map(t =>
+    `<div class="team"><div class="n">${esc(t.name)}</div><div class="s ${t.score < 0 ? 'neg' : ''}">${t.score}</div></div>`).join('')}</div>`;
+}
+
+// Lyd: spilles på storskjermen, styres fra host. Nettleseren krever ett klikk for å tillate lyd.
+const player = new Audio();
+let audioKey = '', soundOn = false;
+const sndBtn = document.createElement('button');
+sndBtn.textContent = 'Klikk for å aktivere lyd';
+sndBtn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:50;padding:10px 16px;border-radius:20px;border:2px solid #f4c542;background:#0f5c3a;color:#fff8e7;font:bold 1rem sans-serif;cursor:pointer;opacity:.85';
+sndBtn.onclick = () => { soundOn = true; sndBtn.remove(); audioKey = ''; syncAudio(window.lastState); };
+document.body.appendChild(sndBtn);
+
+// Lagavsløring: trommevirvel (fil), og bildet popper inn når den er ferdig
+const drum = new Audio('/audio/tromme-virvel.mp3');
+drum.preload = 'auto';
+const REVEAL_AT = 2.05;   // sekunder inn i lydfilen der «ta-da»-smellet kommer (målt i filen)
+const stopReveal = () => drum.pause();
+function playReveal() {
+  stopReveal();
+  if (!soundOn) return;
+  drum.currentTime = 0;
+  drum.play().catch(() => {});
+}
+
+function syncAudio(s) {
+  const c = s && s.phase === 'game' ? s.current : null;
+  const cl = c && s.categories[c.c].clues[c.r];
+  if (!cl || !cl.audio) { player.pause(); audioKey = ''; return; }
+  const key = cl.audio + ':' + c.nonce;
+  if (key !== audioKey) { player.src = cl.audio; player.currentTime = 0; audioKey = key; }
+  if (c.playing && soundOn) player.play().catch(() => {}); else player.pause();
+}
+
+function render(s) {
+  syncAudio(s);
+  if (s.phase !== 'teams' && s.phase !== 'podium') { if (app.dataset.view) stopReveal(); app.dataset.view = ''; app.dataset.last = 0; }
+  if (s.phase !== 'podium') { app.dataset.pod = 0; if (/^pod/.test(app.dataset.view || '')) { stopReveal(); app.dataset.view = ''; } }
+  if (s.phase === 'podium') {
+    // like mange poeng = delt plass: lag med samme poengsum havner i samme gruppe
+    const scores = [...new Set(s.teams.map(t => t.score))].sort((a, b) => b - a);
+    const tiers = scores.map(sc => s.teams.filter(t => t.score === sc));
+    const n = Math.min(3, tiers.length), prev = +app.dataset.pod || 0;
+    if (app.dataset.view === 'pod' + s.podium) return;   // ikke start animasjonen på nytt
+    app.dataset.view = 'pod' + s.podium; app.dataset.pod = s.podium;
+    const forward = s.podium > prev;
+    if (forward) playReveal(); else stopReveal();
+    const delay = forward && soundOn ? REVEAL_AT : 0.25;   // plassen popper når virvelen er ferdig
+    if (s.podium > n) {   // siste steg: taperlaget (alle som deler sisteplass)
+      const ts = tiers[tiers.length - 1], w = Math.floor(60 / ts.length);
+      app.innerHTML = `<div class="reveal"><div class="stage"><div class="badge">Taperlaget</div>
+        <div style="display:flex;gap:2vw;justify-content:center">${ts.map(t => `<div class="frame pop" style="animation-delay:${delay}s">${t.photo ? `<img src="${t.photo}" style="filter:grayscale(1) contrast(.9);max-width:${w}vw">` : '<div class="noimg">🎄</div>'}
+          <div class="caption">${esc(t.name)}</div></div>`).join('')}</div>
+        <div class="honnote">${ts[0].score} p – bedre lykke neste år</div></div></div>`;
+      return;
+    }
+    const slot = p => {
+      const ts = tiers[p - 1]; if (!ts) return '';
+      const on = s.podium >= n + 1 - p;
+      const fresh = forward && s.podium === n + 1 - p;   // plassen som akkurat avsløres
+      const mini = t => `<div class="mini">${t.photo ? `<img src="${t.photo}">` : '<span>🎄</span>'}<div>${esc(t.name)}</div></div>`;
+      return `<div class="slot p${p} ${on ? 'on' : ''}" ${fresh ? `style="animation:pop .9s cubic-bezier(.2,1.7,.4,1) both ${delay}s;visibility:visible"` : ''}>
+        <div class="minis">${ts.map(mini).join('')}</div>
+        <div class="score">${ts[0].score} p${ts.length > 1 ? ' · delt plass' : ''}</div><div class="block">${p}</div></div>`;
+    };
+    const rest = tiers.slice(3).map((ts, i) => `${i + 4}. ${ts.map(t => esc(t.name)).join(' & ')} (${ts[0].score} p)`);
+    app.innerHTML = `<div class="podium"><h1>Pallen</h1>
+      <div class="pod">${[2, 1, 3].map(slot).join('')}</div>
+      ${s.podium >= n && rest.length ? `<div class="rest">${rest.join(' · ')}</div>` : ''}</div>`;
+    return;
+  }
+  if (s.phase === 'teams') {
+    const key = 'teams' + s.reveal;
+    if (app.dataset.view === key) return;      // ikke start animasjonen på nytt
+    app.dataset.view = key;
+    const forward = s.reveal > (+app.dataset.last || 0);   // bare drama når vi går framover
+    app.dataset.last = s.reveal;
+    if (s.reveal === 0) {
+      stopReveal();
+      app.innerHTML = `<div class="slide"><h1 class="mega">Møt lagene!</h1><div class="hint">Trykk Enter…</div></div>`;
+      return;
+    }
+    const t = s.teams[s.reveal - 1];
+    if (!t) return;
+    const delay = forward && soundOn ? REVEAL_AT : 0.25;   // bildet popper når virvelen er ferdig
+    if (forward) playReveal(); else stopReveal();
+    const prevRect = document.querySelector('.reveal .frame')?.getBoundingClientRect();
+    const mini = x => `<div class="mini">${x.photo ? `<img src="${x.photo}">` : '<span>🎄</span>'}<div>${esc(x.name)}</div></div>`;
+    app.innerHTML = `<div class="reveal">
+      <div class="rail">${s.teams.slice(0, s.reveal - 1).map(mini).join('')}</div>
+      <div class="stage"><div class="badge">Lag ${s.reveal}</div>
+        <div class="frame pop" style="animation-delay:${delay}s">${t.photo ? `<img src="${t.photo}">` : '<div class="noimg">🎄</div>'}
+          <div class="caption">${esc(t.name)}</div></div></div></div>`;
+    // Forrige lags bilde glir fra midten til sin plass i raden
+    const last = document.querySelector('.rail .mini:last-child');
+    if (last && prevRect && s.reveal > 1) {
+      const r = last.getBoundingClientRect();
+      last.animate([
+        { transform: `translate(${prevRect.left - r.left}px, ${prevRect.top - r.top}px) scale(${prevRect.width / r.width})`, transformOrigin: 'top left', zIndex: 20 },
+        { transform: 'none', transformOrigin: 'top left', zIndex: 20 },
+      ], { duration: 900, easing: 'cubic-bezier(.3,1.2,.4,1)' });
+    }
+    return;
+  }
+  // Spill: brett (bygges på nytt) + løpebane (beholdes så sleden kan gli)
+  if (!document.getElementById('race')) app.innerHTML = '<div id="game"><div id="boardArea"></div><div id="race"></div></div>';
+  let html = `<div class="grid" style="grid-template-columns:repeat(${s.categories.length},1fr)">`;
+  s.categories.forEach(c => {
+    html += `<div class="col"><div class="cat">${esc(c.name)}</div>` +
+      c.clues.map(cl => `<div class="cell ${cl.used ? 'used' : ''}">${cl.used ? esc(cl.a) : cl.points}</div>`).join('') + '</div>';
+  });
+  html += '</div>';
+  if (s.current) {
+    const cat = s.categories[s.current.c], cl = cat.clues[s.current.r];
+    html += `<div class="clue"><div class="meta">${esc(cat.name)} for ${cl.points}</div>
+      ${cl.audio ? '<div class="note"></div>' : ''}${cl.images ? (s.current.showAnswer
+      ? `<div class="pair">${cl.images.map(u => `<img src="${u}">`).join('')}</div>`
+      : `<div class="blend">${cl.images.map((u, i) => `<img src="${u}" style="opacity:${i ? .5 : 1}">`).join('')}</div>`) : ''}${(s.current.showAnswer && cl.answerImage) || cl.image ? `<img class="cimg" src="${(s.current.showAnswer && cl.answerImage) || cl.image}" onerror="this.outerHTML='<div class=&quot;note&quot;></div>'">` : ''}<div class="q ${/\p{L}/u.test(cl.q) ? '' : 'emoji'}">${esc(cl.q)}</div>
+      ${cl.note ? `<div class="cnote">${esc(cl.note)}</div>` : ''}
+      ${s.current.showAnswer ? `<div class="a">${esc(cl.a)}</div>` : ''}</div>`;
+  }
+  document.getElementById('boardArea').innerHTML = html;
+  updateRace(s);
+}
+
+// ===== Veien =====
+// Lederen er alltid foran. Før løpet er slutt stopper lederen rett før mål; når alle ruter er brukt
+// (eller du avslutter) kjører lederen over streken. De andre ligger proporsjonalt bak.
+const PATH = 'M 90 850 C 90 775, 350 775, 350 700 C 350 625, 90 625, 90 550 C 90 475, 350 475, 350 400 C 350 325, 90 325, 90 250 C 90 175, 350 175, 350 100';
+const COLORS = ['#ff5a5f', '#ffd84d', '#4dd2ff', '#7cff7a', '#ff8be8', '#ffa94d', '#b79cff'];
+const LANES = [-11, 11, -6, 6, 0, -9, 9];
+const FINISH_T = 0.86;
+let road, roadLen, racers = [];
+
+function pt(t, lane = 0) {
+  const L = roadLen * Math.min(Math.max(t, 0), 1);
+  const p = road.getPointAtLength(L), q = road.getPointAtLength(Math.min(L + 1, roadLen)), r = road.getPointAtLength(Math.max(L - 1, 0));
+  let dx = q.x - r.x, dy = q.y - r.y; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+  return { x: p.x - dy * lane, y: p.y + dx * lane, a: Math.atan2(dy, dx) * 180 / Math.PI };
+}
+
+function buildRace(s) {
+  const race = document.getElementById('race');
+  race.innerHTML = `<svg id="roadsvg" viewBox="0 0 440 900">
+    <defs><pattern id="chk" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#fff"/><rect width="7" height="7" fill="#111"/><rect x="7" y="7" width="7" height="7" fill="#111"/></pattern></defs>
+    <rect width="440" height="900" rx="26" fill="#12304a"/>
+    <rect x="6" y="6" width="428" height="888" rx="22" fill="none" stroke="#ffffff30" stroke-width="3" stroke-dasharray="8 8"/>
+    <text x="10" y="860" font-size="32"></text><text x="398" y="790" font-size="30"></text><text x="8" y="640" font-size="28"></text>
+    <text x="400" y="560" font-size="30"></text><text x="10" y="450" font-size="30"></text><text x="400" y="330" font-size="28"></text>
+    <text x="8" y="215" font-size="28"></text><text x="398" y="170" font-size="30"></text><text x="200" y="55" font-size="26"></text>
+    <path d="${PATH}" fill="none" stroke="#f4f8ff" stroke-width="78" stroke-linejoin="round"/>
+    <path d="${PATH}" fill="none" stroke="#fff" stroke-width="68"/>
+    <path d="${PATH}" fill="none" stroke="#d62828" stroke-width="68" stroke-dasharray="14 14"/>
+    <path d="${PATH}" fill="none" stroke="#2d3240" stroke-width="58"/>
+    <path id="road" d="${PATH}" fill="none" stroke="#ffffff88" stroke-width="3" stroke-dasharray="14 12"/>
+    <g id="lines"></g><g id="racers"></g></svg><div id="legend"></div>`;
+  road = document.getElementById('road'); roadLen = road.getTotalLength();
+  const line = (t, w, fill) => { const p = pt(t); return `<g transform="translate(${p.x} ${p.y}) rotate(${p.a})"><rect x="${-w / 2}" y="-29" width="${w}" height="58" fill="${fill}"/></g>`; };
+  const f = pt(FINISH_T, -60), st = pt(0.05, -60);
+  document.getElementById('lines').innerHTML = line(0.05, 6, '#fff') + line(FINISH_T, 14, 'url(#chk)') +
+    `<text x="${f.x - 22}" y="${f.y - 16}" font-size="22" font-weight="bold" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">MÅL</text>`;
+  racers = s.teams.map((t, i) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = `<clipPath id="cp${i}"><circle r="22"/></clipPath>
+      <circle r="26" fill="#fff"/><text class="noph" y="9" font-size="26" text-anchor="middle">🎄</text>
+      <image x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${i})"/>
+      <circle r="24" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="5"/>
+      <text y="42" font-size="24" text-anchor="middle"></text><text class="crown" y="-30" font-size="22" text-anchor="middle"></text>`;
+    document.getElementById('racers').appendChild(g);
+    return { g, cur: 0.05, target: 0.05, lane: LANES[i % LANES.length] };
+  });
+}
+
+function tick() {
+  let moving = false;
+  racers.forEach(r => {
+    const d = r.target - r.cur;
+    if (Math.abs(d) > 0.0004) { r.cur += d * 0.06; moving = true; } else r.cur = r.target;
+    const p = pt(r.cur, r.lane);
+    r.g.setAttribute('transform', `translate(${p.x} ${p.y})`);
+  });
+  if (moving) requestAnimationFrame(tick);
+}
+
+function updateRace(s) {
+  if (!document.getElementById('roadsvg') || racers.length !== s.teams.length) buildRace(s);
+  const done = s.finished || s.categories.every(c => c.clues.every(cl => cl.used));
+  const lead = Math.max(...s.teams.map(t => t.score));
+  // Målet = lederens poeng + 40 % av det som gjenstår på brettet. Dermed er lederen langt fra mål tidlig,
+  // og nærmer seg mål i takt med at rutene brukes opp.
+  const remaining = s.categories.reduce((sum, c) => sum + c.clues.filter(cl => !cl.used).reduce((a, cl) => a + cl.points, 0), 0);
+  const goal = done ? Math.max(lead, 1) : Math.max(lead + remaining * 0.4, 1);
+  const top = done ? 0.97 : 0.80;
+  const win = t => done && lead > 0 && t.score === lead;
+  s.teams.forEach((t, i) => {
+    const r = racers[i];
+    r.target = 0.05 + Math.max(t.score, 0) / goal * (top - 0.05);
+    const img = r.g.querySelector('image');
+    if (t.photo) { if (img.getAttribute('href') !== t.photo) img.setAttribute('href', t.photo); img.style.display = ''; r.g.querySelector('.noph').style.display = 'none'; }
+    else { img.style.display = 'none'; r.g.querySelector('.noph').style.display = ''; }
+    r.g.querySelector('.crown').textContent = win(t) ? '🏆' : (t.score === lead && lead > 0 ? '👑' : '');
+  });
+  // lederen tegnes øverst
+  racers.map((r, i) => [r, s.teams[i].score]).sort((a, b) => a[1] - b[1]).forEach(([r]) => r.g.parentNode.appendChild(r.g));
+  // toppliste
+  document.getElementById('legend').innerHTML = s.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.score - a.t.score).map(({ t, i }) =>
+    `<div class="lrow" style="--c:${COLORS[i % COLORS.length]}">${t.photo ? `<img src="${t.photo}">` : '<i>🎄</i>'}
+     <span>${win(t) ? '🏆 ' : ''}${esc(t.name)}</span><b class="${t.score < 0 ? 'neg' : ''}">${t.score}</b></div>`).join('');
+  requestAnimationFrame(tick);
+}
+
+connect(render);
+</script>
+</body>
+</html>

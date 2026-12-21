@@ -1,0 +1,164 @@
+{
+  "categories": [
+    {
+      "name": "Godt og blandet",
+      "clues": [
+        {
+          "points": 100,
+          "q": "Hva er hovedstaden i Australia?",
+          "a": "Canberra"
+        },
+        {
+          "points": 200,
+          "q": "Hvor mange hjerter har en blekksprut?",
+          "a": "3"
+        },
+        {
+          "points": 300,
+          "q": "Hva heter verdens høyeste foss?",
+          "a": "Angelfossen (Venezuela)"
+        },
+        {
+          "points": 400,
+          "q": "Hvilket grunnstoff har kjemisk symbol Au?",
+          "a": "Gull"
+        },
+        {
+          "points": 500,
+          "q": "Hvor mange tenner har en voksen med alle visdomstenner?",
+          "a": "32"
+        }
+      ]
+    },
+    {
+      "name": "Julesanger baklengs",
+      "clues": [
+        {
+          "points": 100,
+          "q": "Hvilken julesang spilles baklengs?",
+          "a": "Jingle Bells",
+          "audio": "/audio/baklengs-100-jingle-bells.mp3"
+        },
+        {
+          "points": 200,
+          "q": "Hvilken julesang spilles baklengs?",
+          "a": "Last Christmas",
+          "audio": "/audio/baklengs-200-last-christmas.mp3"
+        },
+        {
+          "points": 300,
+          "q": "Hvilken julesang spilles baklengs?",
+          "a": "Driving Home for Christmas",
+          "audio": "/audio/baklengs-300-driving-home.mp3"
+        },
+        {
+          "points": 400,
+          "q": "Hvilken julesang spilles baklengs?",
+          "a": "Deilig er jorden",
+          "audio": "/audio/baklengs-400-deilig-er-jorden.mp3"
+        },
+        {
+          "points": 500,
+          "q": "Hvilken julesang spilles baklengs?",
+          "a": "Nordnorsk julesalme",
+          "audio": "/audio/baklengs-500-nordnorsk-julesalme.mp3"
+        }
+      ]
+    },
+    {
+      "name": "Emoji julefilmer",
+      "clues": [
+        {
+          "points": 100,
+          "q": "🏠👦🪤🎄",
+          "a": "Alene hjemme"
+        },
+        {
+          "points": 200,
+          "q": "🧝🍝🗽🎅",
+          "a": "Elf"
+        },
+        {
+          "points": 300,
+          "q": "🟢😠🎄🎁",
+          "a": "Grinchen"
+        },
+        {
+          "points": 400,
+          "q": "🚂🔔🎅🎫",
+          "a": "Polarekspressen"
+        },
+        {
+          "points": 500,
+          "q": "🏢🔫👔🎄",
+          "a": "Die Hard"
+        }
+      ]
+    },
+    {
+      "name": "Julekalendere",
+      "clues": [
+        {
+          "points": 100,
+          "q": "Hvilken julekalender er dette?",
+          "a": "Rampenissen",
+          "image": "/calendar/100.png"
+        },
+        {
+          "points": 200,
+          "q": "Hvilken julekalender er dette?",
+          "a": "The Julekalender",
+          "image": "/calendar/200.png"
+        },
+        {
+          "points": 300,
+          "q": "Hvilken julekalender er dette?",
+          "a": "Jul i Skomakergata",
+          "image": "/calendar/300.png"
+        },
+        {
+          "points": 400,
+          "q": "Hvilken julekalender er dette?",
+          "a": "Jul i Blodfjell",
+          "image": "/calendar/400.png"
+        },
+        {
+          "points": 500,
+          "q": "Hvilken julekalender er dette?",
+          "a": "Kristiania magiske tivolitheater",
+          "image": "/calendar/500.png"
+        }
+      ]
+    },
+    {
+      "name": "Juletradisjoner",
+      "clues": [
+        {
+          "points": 100,
+          "q": "Hva heter julenissens rensdyr med rød nese?",
+          "a": "Rudolf"
+        },
+        {
+          "points": 200,
+          "q": "Hva gjemmer man i risgrøten for å vinne en marsipangris?",
+          "a": "En mandel"
+        },
+        {
+          "points": 300,
+          "q": "Hvilket land stammer tradisjonen med juletre fra?",
+          "a": "Tyskland"
+        },
+        {
+          "points": 400,
+          "q": "Hvor mange søndager er det i adventstiden?",
+          "a": "4"
+        },
+        {
+          "points": 500,
+          "q": "Hvilken norsk by gir hvert år et juletre til London?",
+          "a": "Oslo (juletreet står på Trafalgar Square)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+:root {
+  --red: #b3122b;
+  --dark-red: #7a0c1e;
+  --green: #0f5c3a;
+  --dark-green: #0a3d27;
+  --gold: #f4c542;
+  --cream: #fff8e7;
+  --night: #0b1d2e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--cream);
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 108%, #ffb45c33 0%, transparent 70%),   /* bare et lite varmt skjær nederst */
+    radial-gradient(ellipse at top, #1a4a7e 0%, var(--night) 70%);
+  overflow: hidden;
+}
+h1, h2, .title { font-family: Georgia, 'Times New Roman', serif; color: var(--gold); text-shadow: 0 2px 6px #0008; }
+
+/* Snø */
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.flake {
+  position: absolute; top: -20px; color: #fff; opacity: .8; user-select: none;
+  animation: fall linear infinite;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+/* Lyslenke */
+.lights { position: fixed; top: 0; left: 0; right: 0; height: 28px; display: flex; justify-content: space-around; z-index: 5; }
+.lights i {
+  width: 14px; height: 20px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: blink 1.6s infinite alternate;
+}
+.lights i:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 12px #ff4d4d; }
+.lights i:nth-child(4n+2) { background: #ffd24d; box-shadow: 0 0 12px #ffd24d; animation-delay: .4s; }
+.lights i:nth-child(4n+3) { background: #4dff88; box-shadow: 0 0 12px #4dff88; animation-delay: .8s; }
+.lights i:nth-child(4n)   { background: #4da6ff; box-shadow: 0 0 12px #4da6ff; animation-delay: 1.2s; }
+@keyframes blink { from { opacity: .35; } to { opacity: 1; } }
+
+main { position: relative; z-index: 1; padding: 44px 24px 24px; height: 100vh; display: flex; flex-direction: column; }

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jule-Jeopardy – Host</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow: auto; }
+  main { height: auto; max-width: 1000px; margin: 0 auto; }
+  h2 { margin: 0 0 8px; }
+  button {
+    font: inherit; font-weight: bold; padding: 10px 16px; border-radius: 8px; border: 2px solid var(--gold);
+    background: var(--green); color: var(--cream); cursor: pointer;
+  }
+  button:hover { background: var(--dark-green); }
+  button.red { background: var(--red); } button.red:hover { background: var(--dark-red); }
+  button.big { font-size: 1.2rem; padding: 14px 22px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .card { background: #0007; border: 2px solid var(--gold); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+
+  .room { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .code { font: bold 3rem Georgia, serif; letter-spacing: .25em; color: var(--gold); }
+
+  .hgrid { display: grid; gap: 6px; }
+  .hgrid .cat { font-size: .8rem; color: var(--gold); text-align: center; font-weight: bold; text-transform: uppercase; }
+  .hgrid button { background: var(--red); color: var(--gold); font-size: 1.1rem; }
+  .hgrid button.used { background: #1c2b3a; color: #567; border-color: #345; }
+
+  .team { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #ffffff22; }
+  .team input[type=text] { font: inherit; padding: 8px; border-radius: 6px; border: 2px solid var(--gold); width: 160px; background: var(--cream); }
+  .team .s { font: bold 1.6rem Georgia, serif; color: var(--gold); min-width: 70px; text-align: right; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold); background: var(--cream); object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex: none; }
+  .small { padding: 6px 10px; font-size: .85rem; }
+  .q { font-size: 1.2rem; margin: 6px 0; } .a { color: var(--gold); font-weight: bold; }
+  .hint { opacity: .75; font-size: .9rem; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let editing = false;   // ikke re-render mens man skriver lagnavn
+const boardUrl = `${location.origin}/board.html?rom=${ROOM}`;
+
+async function uploadPhoto(i, file) {
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file);
+    const sc = Math.min(1, 700 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    const res = await fetch(`/api/rooms/${ROOM}/team/${i}/photo`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+    if (!res.ok) throw new Error();
+  } catch (e) { alert('Kunne ikke bruke dette bildet. Prøv et annet (JPG eller PNG).'); }
+}
+
+function copyBoard(btn) {
+  navigator.clipboard.writeText(boardUrl).then(() => { btn.textContent = 'Kopiert!'; setTimeout(() => btn.textContent = 'Kopier lenke', 1500); });
+}
+
+function render(s) {
+  if (editing) return;
+  let h = `<h1 class="title">Host-panel</h1>
+    <div class="card room"><div><div class="hint">Romkode</div><div class="code">${esc(ROOM)}</div></div>
+      <div class="row">
+        <a href="${esc(boardUrl)}" target="_blank"><button class="big">Åpne storskjerm</button></a>
+        <button onclick="copyBoard(this)">Kopier lenke</button>
+      </div>
+      <p class="hint" style="flex-basis:100%">Åpne storskjermen på TV/prosjektor. Andre kan også gå inn med koden på forsiden. Spillet slettes etter 12 timer uten aktivitet.</p></div>`;
+
+  h += `<div class="card"><h2>Visning</h2><div class="row">
+    <button onclick="send({action:'showTeams'})">Vis lagene</button>
+    <button class="big" onclick="send({action:'revealNext'})">Neste lag</button>
+    <button onclick="send({action:'revealPrev'})">Lag tilbake</button>
+    <button class="big" onclick="send({action:'startGame'})">Brettet</button>
+    <button class="big" onclick="send({action:'showPodium'})">Pallen</button>
+    <span>${s.phase === 'podium' ? `Pall: ${s.podium}/${(tc => Math.min(3, tc) + (tc > 3 ? 1 : 0))(new Set(s.teams.map(t => t.score)).size)} avslørt (Enter = neste)` : s.phase === 'teams' ? `Lag avslørt: ${s.reveal}/${s.teams.length} (Enter = neste)` : 'Spillet pågår'}</span></div>
+    <div class="row" style="margin-top:8px"><button onclick="send({action:'podiumNext'})">Pall: neste</button>
+    <button onclick="send({action:'podiumPrev'})">Pall: tilbake</button></div></div>`;
+
+  if (s.current) {
+    const cl = s.categories[s.current.c].clues[s.current.r];
+    h += `<div class="card"><h2>${esc(s.categories[s.current.c].name)} – ${cl.points}</h2>
+      <div class="q">${esc(cl.q)}</div><div class="a">Svar: ${esc(cl.a)}</div><div class="row" style="margin-top:10px">
+      ${cl.audio ? `<button class="big" onclick="send({action:'toggleAudio'})">${s.current.playing ? 'Pause' : 'Spill'}</button>
+      <button onclick="send({action:'restartAudio'})">↺ Fra start</button>` : ''}
+      <button class="big" onclick="send({action:'showAnswer'})">Vis svar</button>
+      <button class="big" onclick="send({action:'closeClue'})">Ferdig (merk som brukt)</button>
+      <button class="red" onclick="send({action:'cancelClue'})">Avbryt</button></div></div>`;
+  }
+
+  h += `<div class="card"><h2>Lag og poeng</h2>`;
+  s.teams.forEach((t, i) => {
+    const pts = s.current ? s.categories[s.current.c].clues[s.current.r].points : 100;
+    h += `<div class="team">
+      ${t.photo ? `<img class="avatar" src="${t.photo}">` : '<div class="avatar">🎄</div>'}
+      <input type="text" value="${esc(t.name)}" maxlength="30" onfocus="editing=true"
+        onblur="editing=false;send({action:'renameTeam',team:${i},name:this.value})">
+      <span class="s">${t.score}</span>
+      <button onclick="send({action:'points',team:${i},delta:${pts}})">+${pts}</button>
+      <button class="red" onclick="send({action:'points',team:${i},delta:-${pts}})">−${pts}</button>
+      <button onclick="send({action:'points',team:${i},delta:100})">+100</button>
+      <button class="red" onclick="send({action:'points',team:${i},delta:-100})">−100</button>
+      <span><button class="small" onclick="this.nextElementSibling.click()">${t.photo ? 'Bytt bilde' : 'Legg til bilde'}</button>
+        <input type="file" accept="image/*" hidden onchange="uploadPhoto(${i}, this.files[0]); this.value=''"></span>
+      ${t.photo ? `<button class="small red" onclick="send({action:'removePhoto',team:${i}})">Fjern bilde</button>` : ''}
+      ${s.teams.length > 1 ? `<button class="small red" onclick="send({action:'removeTeam',team:${i}})">Fjern lag</button>` : ''}
+    </div>`;
+  });
+  h += `<div class="row"><button onclick="send({action:'addTeam'})" ${s.teams.length >= 8 ? 'disabled' : ''}>+ Legg til lag</button>
+    <button class="big" onclick="send({action:'toggleFinish'})">${s.finished ? 'Åpne løpet igjen' : 'Avslutt løpet (leder i mål)'}</button></div>
+    <p class="hint">Lag trenger ikke bilde – uten bilde vises et juletre. Bilder skaleres ned i nettleseren og slettes når spillet avsluttes.</p></div>`;
+
+  h += `<div class="card"><h2>Brett</h2><div class="hgrid" style="grid-template-columns:repeat(${s.categories.length},1fr)">`;
+  s.categories.forEach(c => h += `<div class="cat">${esc(c.name)}</div>`);
+  for (let r = 0; r < 5; r++) s.categories.forEach((c, ci) => {
+    const cl = c.clues[r];
+    h += `<button class="${cl.used ? 'used' : ''}" onclick="send({action:'openClue',c:${ci},r:${r}})">${cl.points}</button>`;
+  });
+  h += `</div></div>`;
+
+  h += `<button class="red" onclick="if(confirm('Nullstille poeng og brett? Lag og bilder beholdes.'))send({action:'reset'})">Nullstill spillet</button>`;
+  app.innerHTML = h;
+}
+
+connect(render);
+</script>
+</body>
+</html>

@@ -145,7 +145,7 @@ sndBtn.onclick = () => { soundOn = true; sndBtn.remove(); audioKey = ''; syncAud
 document.body.appendChild(sndBtn);
 
 // Lagavsløring: trommevirvel (fil), og bildet popper inn når den er ferdig
-const drum = new Audio('/audio/tromme-virvel.mp3');
+const drum = new Audio('audio/tromme-virvel.mp3');
 drum.preload = 'auto';
 const REVEAL_AT = 2.05;   // sekunder inn i lydfilen der «ta-da»-smellet kommer (målt i filen)
 const stopReveal = () => drum.pause();

@@ -26,51 +26,17 @@
 <body>
 <main id="app">
   <h1>Jule-Jeopardy</h1>
-  <p class="lead">Lag et spill, gi lagene navn (og bilde om dere vil), og spill på storskjermen. Ingen innlogging.</p>
+  <p class="lead">Gi lagene navn (og bilde om dere vil), og spill på storskjermen. Ingen innlogging.</p>
 
   <div class="card">
-    <h2>Nytt spill</h2>
-    <button id="create">Lag nytt spill</button>
+    <a href="host.html"><button>Start / fortsett spill</button></a>
   </div>
-
-  <div class="card">
-    <h2>Har du en romkode?</h2>
-    <form id="join">
-      <input id="code" maxlength="4" placeholder="Romkode" autocomplete="off" autocapitalize="characters">
-      <button>Åpne storskjerm</button>
-    </form>
-  </div>
-  <div class="err" id="err"></div>
 
   <ol class="steps">
-    <li>Trykk «Lag nytt spill». Du får et host-panel og en romkode.</li>
-    <li>Åpne storskjermen på TV/prosjektor via koden.</li>
-    <li>Styr spillet fra host-panelet på mobil eller PC.</li>
+    <li>Trykk «Start spill» og gi lagene navn (og eventuelt bilde) i host-panelet.</li>
+    <li>Trykk «Åpne storskjerm» og dra vinduet over på TV/prosjektor.</li>
+    <li>Styr spillet fra host-panelet. Alt kjører i nettleseren – ingen server.</li>
   </ol>
 </main>
-<script src="common.js"></script>
-<script>
-const err = document.getElementById('err');
-
-document.getElementById('create').onclick = async () => {
-  err.textContent = '';
-  try {
-    const r = await fetch('/api/rooms', { method: 'POST' });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    location.href = `/host.html?rom=${d.code}`;
-  } catch (e) { err.textContent = e.message || 'Noe gikk galt. Prøv igjen.'; }
-};
-
-document.getElementById('join').onsubmit = async e => {
-  e.preventDefault();
-  err.textContent = '';
-  const code = document.getElementById('code').value.trim().toUpperCase();
-  if (!code) return;
-  const r = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
-  if (r.ok) location.href = `/board.html?rom=${code}`;
-  else err.textContent = 'Fant ikke noe spill med den koden.';
-};
-</script>
 </body>
 </html>

@@ -37,31 +37,31 @@
           "points": 100,
           "q": "Hvilken julesang spilles baklengs?",
           "a": "Jingle Bells",
-          "audio": "/audio/baklengs-100-jingle-bells.mp3"
+          "audio": "audio/baklengs-100-jingle-bells.mp3"
         },
         {
           "points": 200,
           "q": "Hvilken julesang spilles baklengs?",
           "a": "Last Christmas",
-          "audio": "/audio/baklengs-200-last-christmas.mp3"
+          "audio": "audio/baklengs-200-last-christmas.mp3"
         },
         {
           "points": 300,
           "q": "Hvilken julesang spilles baklengs?",
           "a": "Driving Home for Christmas",
-          "audio": "/audio/baklengs-300-driving-home.mp3"
+          "audio": "audio/baklengs-300-driving-home.mp3"
         },
         {
           "points": 400,
           "q": "Hvilken julesang spilles baklengs?",
           "a": "Deilig er jorden",
-          "audio": "/audio/baklengs-400-deilig-er-jorden.mp3"
+          "audio": "audio/baklengs-400-deilig-er-jorden.mp3"
         },
         {
           "points": 500,
           "q": "Hvilken julesang spilles baklengs?",
           "a": "Nordnorsk julesalme",
-          "audio": "/audio/baklengs-500-nordnorsk-julesalme.mp3"
+          "audio": "audio/baklengs-500-nordnorsk-julesalme.mp3"
         }
       ]
     },
@@ -102,31 +102,31 @@
           "points": 100,
           "q": "Hvilken julekalender er dette?",
           "a": "Rampenissen",
-          "image": "/calendar/100.png"
+          "image": "calendar/100.png"
         },
         {
           "points": 200,
           "q": "Hvilken julekalender er dette?",
           "a": "The Julekalender",
-          "image": "/calendar/200.png"
+          "image": "calendar/200.png"
         },
         {
           "points": 300,
           "q": "Hvilken julekalender er dette?",
           "a": "Jul i Skomakergata",
-          "image": "/calendar/300.png"
+          "image": "calendar/300.png"
         },
         {
           "points": 400,
           "q": "Hvilken julekalender er dette?",
           "a": "Jul i Blodfjell",
-          "image": "/calendar/400.png"
+          "image": "calendar/400.png"
         },
         {
           "points": 500,
           "q": "Hvilken julekalender er dette?",
           "a": "Kristiania magiske tivolitheater",
-          "image": "/calendar/500.png"
+          "image": "calendar/500.png"
         }
       ]
     },

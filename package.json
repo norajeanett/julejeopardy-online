@@ -1,0 +1,8 @@
+{
+  "name": "julejeopardy-online",
+  "version": "2.0.0",
+  "description": "Jule-Jeopardy – kjører i nettleseren, serveren er bare for lokal visning",
+  "scripts": { "start": "node serve.js" },
+  "engines": { "node": ">=18" },
+  "license": "ISC"
+}

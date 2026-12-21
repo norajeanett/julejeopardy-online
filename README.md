@@ -4,9 +4,9 @@ Jeopardy-spill med julespørsmål, løpebane og pall – for storskjerm (TV/pros
 Flere kan spille hver sin runde samtidig: hvert spill har en egen 4-bokstavers romkode.
 
 ## Slik spiller man
-1. Gå til forsiden og trykk **Lag nytt spill** → du får host-panelet og en romkode.
-2. Gi lagene navn (og eventuelt et bilde) i host-panelet. Bilde er valgfritt – uten bilde vises et juletre.
-3. Åpne **storskjermen** (`/board.html?rom=KODE`) på TV/prosjektor.
+1. Gi lagene navn på forsiden. Du kan også legge til eller fjerne lag og laste opp valgfrie bilder.
+2. Trykk **Start / fortsett spill** for å åpne host-panelet. Lagene kan også endres der.
+3. Åpne **storskjermen** fra host-panelet på TV/prosjektor.
 4. Bruk host-panelet til å avsløre lag, åpne spørsmål, vise svar og gi poeng.
    På storskjermen kan Enter/mellomrom gå videre i lagavsløring og pall.
 
